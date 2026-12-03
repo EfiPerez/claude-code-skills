@@ -1,5 +1,9 @@
 # Changelog
 
+## [session-handoff 1.3.0] - 2026-12-03
+### Added
+- `handoff` - new optional `🗺️ Phase Map` section in the handoff template. When the work follows a multi-phase plan or build, it lists every phase of the whole plan (done / in progress / not started) plus a link to the plan file, so the resumed session sees the full progress and not only the current phase. Left out for single-task work
+
 ## [codec-loop 1.1.1] - 2026-11-11
 ### Changed
 - `codec-review` - Step 6 now states that a `reviewed` plan stays closed: a later `renew` changes nothing, so the same plan content is never reviewed twice; only a changed plan gets a new review. Documentation only; `scripts/plan-record.mjs` already behaved this way
