@@ -101,7 +101,6 @@ started in (the first "Primary working directory", also encoded in the
 `~/.claude`, ask the user which project folder to use — that is the one case
 where asking beats guessing.
 
-
 ## Step 4 — Name the file
 
 Format: `YYYY-MM-DD_HH-<1-3-word-topic>.md` — date, hour (no minutes), and a
@@ -149,6 +148,14 @@ these headings by name, so keep them as-is even when a section is thin:
 ## 🛑 Constraints & Environment
 [Specific rules, active constraints, architectural decisions, environment
 quirks. e.g. "React 18 strict mode"]
+
+## 🗺️ Phase Map
+[Only when the work follows a multi-phase plan or build (e.g. "phase 1-6" in a
+plan file). One line per phase of the WHOLE plan, start to finish, never only
+the current one: `- Phase N: <what it builds> — done | in progress (<part>) |
+not started`, plus the plan file link. The resumed session builds its full
+progress list from this. Omit the section, heading included, for single-task
+work.]
 
 ## 📝 Current State
 **✅ Completed:**
