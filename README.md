@@ -19,6 +19,7 @@ Practical Claude Code skills for real workflows, by Efi Perez ([@EfiPerez](https
    | `done` | `done` | `/plugin install done@efi-skills` |
    | `session-handoff` | `handoff` + `resume-handoff` (a pair - one writes the handoff, the other reads it) | `/plugin install session-handoff@efi-skills` |
    | `codec-loop` | `codec-review` + `codec-build` (a pair - one reviews with a second model, the other builds with it; they share a reference file) | `/plugin install codec-loop@efi-skills` |
+   | `pre-deploy-checkup` | `pre-deploy-checkup` (Windows only) | `/plugin install pre-deploy-checkup@efi-skills` |
 
    Or run `/plugin` and browse the marketplace to pick skills from a menu.
 
@@ -51,6 +52,7 @@ cp -r claude-code-skills/skills/done ~/.claude/skills/
 | `resume-handoff` | `session-handoff` | Loads the newest handoff in a new session, reads the files it points at, flags anything that changed since (new commits, moved files), and starts the first next step. |
 | `codec-review` | `codec-loop` | Adversarial review loop between Claude and OpenAI Codex over a plan, document or codebase: Codex attacks the work read-only and returns a structured verdict, Claude judges each finding and rewrites the target, and they repeat on one Codex thread until Codex approves or a round cap (5 by default) is hit. Runs silently; the only question you are asked is whether to spend more rounds at the cap. Output is one report file with a table of topics and how each was resolved. |
 | `codec-build` | `codec-loop` | Hands a frozen spec to a second model to implement (Codex builds by default), then runs a bounded review-and-fix loop over the resulting diff: clean-tree or snapshot gate before any write, at most 2 fix rounds before Claude takes over, Claude writes every commit, and the only question you are asked is whether to commit. |
+| `pre-deploy-checkup` | `pre-deploy-checkup` | Readiness checks before moving a project to a shared server. Claude scans for secrets (including git history); a reviewer checks browser storage, `DATA_DIR` paths and deployment storage, then performance, maintainability and security. Fixes it can make safely are applied without asking, each as a journaled, reversible transaction in a staging copy first; it asks only before changes that could seriously affect the app. Ends with a readiness matrix of what was actually verified, never a "ready to deploy" claim. |
 
 ## Prerequisites
 
@@ -63,6 +65,15 @@ cp -r claude-code-skills/skills/done ~/.claude/skills/
 - Optional: the `session-handoff` plugin from this marketplace. When a `handoff` skill is installed, `codec-review` appends a "run the handoff skill" step to every plan it reviews; without it that step is skipped. The Codex plugin for Claude Code (`openai/codex-plugin-cc`) is also optional and not required: its `/codex:setup` repeats the install check, and `/codex:adversarial-review` is a cheaper one-shot critique of a git diff with no loop.
 - Optional, recommended: the **`plan-review` mod** from the companion marketplace [`EfiPerez/claude-code-mods`](https://github.com/EfiPerez/claude-code-mods). When you approve a plan in plan mode, it saves the plan to `plans/` and has Claude run `codec-review` on it before any code is written; on Windows it also skips plans that were already reviewed unchanged. Install it with `/plugin marketplace add EfiPerez/claude-code-mods`, then `/plugin install plan-review@efi-mods`.
 - **Not supported: the Claude Desktop Chat tab and claude.ai.** OpenAI removed `codex mcp-server`, the only way a chat-only app could have reached Codex, and both skills also need local files and a shell. In those apps the skills stop at their first check and explain how to open the project in Claude Code.
+
+**`pre-deploy-checkup`:**
+
+- **Windows only**, with Windows PowerShell 5.1 or later. Its transaction library (`lib/*.ps1`) uses Windows file APIs; it does not run on macOS or Linux.
+- **Claude Code** with access to Opus and Sonnet, plus **Node.js** and **git**.
+- **OpenAI Codex CLI is optional.** With it installed and signed in (`npm install -g @openai/codex`, then `codex login`), Codex reviews and Claude fixes. Without it, the skill switches itself to all-Claude mode (Opus reviews, Sonnet applies fixes) and says so in its report. That mode sends nothing to OpenAI.
+- **Convention it checks against:** every path the app writes should resolve from one base folder set by a `DATA_DIR` environment variable (the folder that survives a redeploy). If your platform uses another variable name, say so when you start the skill.
+- **Not included:** the skill's test suite and its planted-defect test app. The test app deliberately contains fake credentials that secret scanners can't tell from real ones.
+- With Codex reviewing, the same privacy notes as `codec-loop` apply (below). Secret files are removed from the copy Codex reviews, and the secrets scan always runs on Claude; data files are not removed unless you exclude them.
 
 ## Privacy: what Codex can read
 
