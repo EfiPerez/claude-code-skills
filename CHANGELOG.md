@@ -1,5 +1,10 @@
 # Changelog
 
+## [pre-deploy-checkup 1.0.0] - 2026-12-07
+### Added
+- `pre-deploy-checkup` - readiness checks before moving a project to a shared server: secrets and git-history scan (always on Claude), discovery of browser storage, `DATA_DIR` paths and deployment storage, then performance, maintainability and security review in up to three review-and-fix cycles. Fixes are applied as journaled, reversible write-ahead transactions over versioned staging copies (`lib/pdc-tx.ps1`). Ends with a readiness matrix and a count line, never a "ready" verdict. Codex reviews by default; without a signed-in Codex CLI it switches to all-Claude mode automatically. Windows only. The test suite and test app are not included
+- `skills/pre-deploy-checkup/reference/review-output.schema.json` - derived from the OpenAI Codex plugin (Apache-2.0, modified); listed in `NOTICE`
+
 ## [session-handoff 1.3.0] - 2026-12-03
 ### Added
 - `handoff` - new optional `🗺️ Phase Map` section in the handoff template. When the work follows a multi-phase plan or build, it lists every phase of the whole plan (done / in progress / not started) plus a link to the plan file, so the resumed session sees the full progress and not only the current phase. Left out for single-task work
