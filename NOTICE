@@ -55,5 +55,14 @@ License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS
 OF ANY KIND, either express or implied. See the License for the specific
 language governing permissions and limitations under the License.
 
+## pre-deploy-checkup — file derived from the OpenAI Codex plugin for Claude Code
+
+- `skills/pre-deploy-checkup/reference/review-output.schema.json` — derived from
+  the plugin's `schemas/review-output.schema.json` (Copyright 2026 OpenAI,
+  Apache License, Version 2.0; full text in LICENSES/Apache-2.0.txt).
+  Modified: added the `not_assessed` field and reworked the finding fields for
+  one-shot audit passes.
+
 All other files in this repository, including the rest of the codec-loop
-skills, are original work under the MIT licence in LICENSE.
+and pre-deploy-checkup skills, are original work under the MIT licence in
+LICENSE.
