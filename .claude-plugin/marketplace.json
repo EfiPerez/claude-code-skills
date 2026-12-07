@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Practical Claude Code skills for real workflows",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
@@ -76,6 +76,29 @@
         "build",
         "second-opinion",
         "plan"
+      ]
+    },
+    {
+      "name": "pre-deploy-checkup",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/pre-deploy-checkup"
+      ],
+      "description": "Readiness checks before moving a project to a shared server: secrets and git-history scan, browser-storage, DATA_DIR path and deployment-storage discovery, then performance, maintainability and security review. Fixes are applied as journaled, reversible transactions, and the report is a readiness matrix of what was actually verified. Codex reviews by default; without a signed-in Codex CLI it runs all-Claude automatically. Windows only.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Efi Perez"
+      },
+      "license": "MIT",
+      "category": "workflow",
+      "keywords": [
+        "deploy",
+        "readiness",
+        "secrets",
+        "review",
+        "codex",
+        "windows"
       ]
     }
   ]
