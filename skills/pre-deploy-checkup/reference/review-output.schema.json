@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pre-deploy-checkup review output. Derived from the OpenAI Codex plugin schemas/review-output.schema.json (Apache-2.0, Copyright 2026 OpenAI) and modified; see NOTICE and LICENSES/Apache-2.0.txt in the repository root.",
+  "description": "The one-shot audit/discovery finding contract used by every reviewer pass of pre-deploy-checkup (Codex or headless Claude). Extends the Codex plugin's own review-output schema (verdict/summary/findings/next_steps). Every property is required per OpenAI strict-mode structured-output rules; optional fields use a nullable type instead of being absent. minLength/minimum/maximum are not enforced by strict-mode generation and exist here only for post-hoc validation of a returned payload.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "summary",
+    "findings",
+    "next_steps",
+    "not_assessed"
+  ],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "needs-attention"
+      ],
+      "description": "approve = no finding blocks proceeding. needs-attention = at least one finding requires a decision before proceeding."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One paragraph, plain language: what was reviewed and the strongest reason for the verdict."
+    },
+    "findings": {
+      "type": "array",
+      "description": "Confirmed findings only. A plausible-but-unsupported hypothesis is never a finding — see Verification Leads conventions in the reviewer's own instructions.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "finding_class",
+          "severity",
+          "confidence",
+          "title",
+          "body",
+          "file",
+          "line_start",
+          "line_end",
+          "recommendation",
+          "scope",
+          "preconditions",
+          "verification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable id, e.g. F1, F2. Unique within this run. Reused across rounds for the same underlying finding within a resumed thread, so a later round can reference an earlier one. Never sent to any reviewer as a seed hint; never used as a match key by an acceptance oracle."
+          },
+          "finding_class": {
+            "type": "string",
+            "enum": [
+              "hardcoded-path",
+              "durable-storage",
+              "secret-exposure",
+              "client-public-secret",
+              "identity-trust",
+              "authz",
+              "browser-persistence",
+              "injection",
+              "input-validation",
+              "algorithmic-complexity",
+              "query-efficiency",
+              "resource-leak",
+              "concurrency",
+              "correctness",
+              "error-handling",
+              "test-isolation",
+              "test-coverage",
+              "process-safety",
+              "dependency-risk",
+              "observability",
+              "config-portability",
+              "other"
+            ],
+            "description": "The single authoritative enum (see ACCEPTANCE_ORACLE.md for the fixture-matching rationale). Exhaustive, not illustrative — extend it by editing this schema, never by inventing a value at run time. 'other' is the mandatory fallback for a real finding that fits no category; it is schema-valid but is never matched against a fixture seed."
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ],
+            "description": "Impact and likelihood only. Critical = credible reachable path to catastrophic impact with strong evidence. High = credible serious impact with realistic preconditions. Medium = meaningful weakness needing additional conditions, or limited impact. Low = defense-in-depth or narrowly scoped. Never merge confidence into this field."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Calibrated 0-1 evidence-quality score, separate from severity. Do not inflate. A plausible-but-unsupported idea belongs in the reviewer's own Verification Leads section, not here with a low number."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The finding itself: what it is and why it matters. Redaction is mandatory in this field, not just in a separate 'evidence' note — never reproduce a secret value, connection string, credential pair, or raw PII record. Report the type of value and a masked fingerprint (e.g. AKIA************) instead."
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Repo-relative path, or the reviewed document's path, or a section heading when the finding is not file-anchored."
+          },
+          "line_start": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "First relevant line, or null when not line-anchored."
+          },
+          "line_end": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Last relevant line, or null when not line-anchored."
+          },
+          "recommendation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One concrete, actionable fix — never just a description of the problem restated."
+          },
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What was actually examined to produce this finding (e.g. 'static read of src/api/*.js only, no runtime trace'). Null only when the finding needs no scope qualifier to be understood correctly."
+          },
+          "preconditions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What has to be true for this finding to matter or be exploitable/reachable. Null when the finding is unconditional."
+          },
+          "verification": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How to confirm a fix actually closed this finding. Null only when the finding is informational and no fix is expected."
+          }
+        }
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Ordered, concrete actions. Empty array when verdict is approve and nothing remains to do."
+    },
+    "not_assessed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Areas explicitly out of scope or unverifiable from what was reviewed (e.g. 'least privilege — IAM policy not in scope', 'dependency vulnerability status — no advisory checked'). 'No finding' and 'not assessed' are different claims; this array is where the second one lives. Empty array only when every relevant area was actually assessed."
+    }
+  }
+}
