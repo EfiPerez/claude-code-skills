@@ -1,5 +1,11 @@
 # Changelog
 
+## [Marketplace security notice] - 2026-12-23
+### Security
+- Temporarily removed `pre-deploy-checkup` 1.0.0 from the marketplace. Its instructions can direct a retry or a change of executor after a permission refusal.
+- Unlisting does not disable installed copies. Pause manual and automated use. If a run encountered a refusal, treat the affected checks as incomplete and verify any changes without repeating the blocked action.
+- No corrected version has been released. See the [security notice](README.md) for updates.
+
 ## [pre-deploy-checkup 1.0.0] - 2026-12-07
 ### Added
 - `pre-deploy-checkup` - readiness checks before moving a project to a shared server: secrets and git-history scan (always on Claude), discovery of browser storage, `DATA_DIR` paths and deployment storage, then performance, maintainability and security review in up to three review-and-fix cycles. Fixes are applied as journaled, reversible write-ahead transactions over versioned staging copies (`lib/pdc-tx.ps1`). Ends with a readiness matrix and a count line, never a "ready" verdict. Codex reviews by default; without a signed-in Codex CLI it switches to all-Claude mode automatically. Windows only. The test suite and test app are not included
